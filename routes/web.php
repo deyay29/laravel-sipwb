@@ -5,11 +5,13 @@ use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\ContactController;
 use App\Http\Controllers\Admin\GaleriController;
 use App\Http\Controllers\Admin\KulinerController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SejarahController;
 use App\Http\Controllers\Admin\SmartBudgetController;
 use App\Http\Controllers\Admin\WisataController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\PublicSearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,10 +21,22 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
+
+// Pencarian global (navbar) + saran live + hasil tanpa reload.
+Route::get('/cari/saran', [PublicSearchController::class, 'suggest'])
+    ->middleware('throttle:60,1')
+    ->name('public.search.suggest');
+Route::get('/cari/live', [PublicSearchController::class, 'live'])
+    ->middleware('throttle:60,1')
+    ->name('public.search.live');
+Route::get('/cari', [PublicSearchController::class, 'index'])->name('public.search');
+
 Route::get('/kontak', [PublicController::class, 'kontak'])->name('public.kontak');
 
 // Kirim kritik, saran, atau masukan dari halaman Kontak (mode anonim).
-Route::post('/kontak/kirim', [PublicController::class, 'kontakKirim'])->name('public.kontak.kirim');
+Route::post('/kontak/kirim', [PublicController::class, 'kontakKirim'])
+    ->middleware('throttle:5,1')
+    ->name('public.kontak.kirim');
 
 // Alias lama /profil -> diarahkan ke /kontak.
 Route::get('/profil', fn () => redirect()->route('public.kontak'));
@@ -35,7 +49,9 @@ Route::get('/kuliner/{kuliner}', [PublicController::class, 'kulinerShow'])->name
 
 Route::get('/berita', [PublicController::class, 'berita'])->name('public.berita');
 Route::get('/berita/{berita}', [PublicController::class, 'beritaShow'])->name('public.berita.show');
-Route::post('/berita/{berita}/reaksi', [PublicController::class, 'beritaReact'])->name('public.berita.react');
+Route::post('/berita/{berita}/reaksi', [PublicController::class, 'beritaReact'])
+    ->middleware('throttle:30,1')
+    ->name('public.berita.react');
 
 Route::get('/sejarah', [PublicController::class, 'sejarah'])->name('public.sejarah');
 Route::get('/sejarah/{topik}', [PublicController::class, 'sejarahShow'])->name('public.sejarah.show');
@@ -58,8 +74,13 @@ Route::get('/smart-budget', [PublicController::class, 'smartBudgetIndex'])->name
 */
 
 // Satu-satunya halaman login di aplikasi ini (khusus admin).
-Route::view('/login', 'public.auth.login-admin')->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::get('/login/captcha', [AuthController::class, 'refreshCaptcha'])
+    ->middleware('throttle:20,1')
+    ->name('login.captcha');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('login.store');
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -71,6 +92,10 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
 
     Route::resource('wisata', WisataController::class)->except(['show'])->parameters(['wisata' => 'wisata']);
     Route::resource('kuliner', KulinerController::class)->except(['show'])->parameters(['kuliner' => 'kuliner']);

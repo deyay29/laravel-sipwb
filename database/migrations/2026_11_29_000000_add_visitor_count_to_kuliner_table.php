@@ -9,15 +9,13 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * Menambah kolom harga (minimum & maksimum) ke tabel kuliner agar admin
-     * dapat menyimpan kisaran harga. Kolom `harga` lama tetap ada sebagai nilai
-     * legacy, tetapi fitur baru memakai kolom `harga_minimum` / `harga_maksimum`.
+     * Menambah penghitung kunjungan ke tabel kuliner supaya halaman detail
+     * bisa menampilkan jumlah pembacaan seperti halaman detail berita.
      */
     public function up(): void
     {
         Schema::table('kuliner', function (Blueprint $table) {
-            $table->unsignedInteger('harga_minimum')->nullable();
-            $table->unsignedInteger('harga_maksimum')->nullable();
+            $table->unsignedBigInteger('visitor_count')->default(0)->after('foto');
         });
     }
 
@@ -27,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('kuliner', function (Blueprint $table) {
-            $table->dropColumn(['harga_minimum', 'harga_maksimum']);
+            $table->dropColumn('visitor_count');
         });
     }
 };

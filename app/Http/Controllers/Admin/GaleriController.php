@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Galeri;
+use App\Support\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,7 +15,7 @@ class GaleriController extends Controller
 {
     public function index(): View
     {
-        $galeris = Galeri::with('user')->latest()->paginate(12);
+        $galeris = Galeri::with('user')->latest()->paginate(10);
 
         return view('admin.galeri.index', compact('galeris'));
     }
@@ -85,7 +86,7 @@ class GaleriController extends Controller
             return null;
         }
 
-        return $request->file('file_gambar')->store('galeri', 'public');
+        return ImageUpload::storeAsWebp($request->file('file_gambar'), 'galeri');
     }
 
     /**

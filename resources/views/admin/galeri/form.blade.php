@@ -4,7 +4,7 @@
 @section('topbar-title', 'Galeri')
 
 @section('content')
-<div class="mx-auto max-w-3xl">
+<div>
     <a href="{{ route('admin.galeri.index') }}"
        class="mb-5 inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-500 transition hover:text-brand-700">
         <i class="fas fa-arrow-left text-xs"></i> Kembali ke daftar
@@ -13,7 +13,7 @@
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_2px_16px_rgba(26,42,108,0.08)] lg:p-8">
         <h1 class="font-display text-xl font-extrabold text-slate-800">{{ isset($galeri) ? 'Edit Foto Galeri' : 'Tambah Foto Galeri' }}</h1>
 
-        <form action="{{ isset($galeri) ? route('admin.galeri.update', $galeri) : route('admin.galeri.store') }}" method="POST" enctype="multipart/form-data" class="mt-6 space-y-5">
+        <form action="{{ isset($galeri) ? route('admin.galeri.update', $galeri) : route('admin.galeri.store') }}" method="POST" enctype="multipart/form-data" class="mt-6 grid gap-5 md:grid-cols-2">
             @csrf
             @isset($galeri)
                 @method('PUT')
@@ -42,7 +42,7 @@
                        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">
                 <p class="mt-1.5 text-xs text-slate-400">Contoh: Wisata, Kuliner, Sejarah.</p>
             </div>
-            <div>
+            <div class="md:col-span-2">
                 <label for="file_gambar" class="mb-1.5 block font-display text-sm font-semibold text-slate-700">
                     Foto Galeri
                 </label>
@@ -83,7 +83,7 @@
                     <img id="gambar-preview-img" src="" alt="Preview foto baru" class="h-40 w-full object-cover">
                 </div>
             </div>
-            <div>
+            <div class="md:col-span-2">
                 <label for="keterangan" class="mb-1.5 block font-display text-sm font-semibold text-slate-700">
                     Keterangan
                 </label>
@@ -94,7 +94,7 @@
                           class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm leading-relaxed outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">{{ old('keterangan', $galeri->keterangan ?? '') }}</textarea>
             </div>
 
-            <div class="flex items-center gap-3 border-t border-slate-100 pt-5">
+            <div class="flex items-center gap-3 border-t border-slate-100 pt-5 md:col-span-2">
                 <button type="submit"
                         class="inline-flex items-center gap-2 rounded-[10px] bg-gradient-to-br from-navy-800 to-brand-600 px-6 py-2.5 font-display text-sm font-semibold text-white transition hover:shadow-[0_8px_24px_rgba(26,42,108,0.35)]">
                     <i class="fas fa-floppy-disk text-xs"></i>

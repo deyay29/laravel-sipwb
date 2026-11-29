@@ -13,6 +13,26 @@ class AdminSejarahCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_halaman_kelola_sejarah_memakai_tombol_lihat_dan_modal(): void
+    {
+        $topik = Sejarah::factory()->create([
+            'judul_topik' => 'Topik Sejarah Detail',
+            'ringkasan' => 'Ringkasan lengkap topik sejarah.',
+        ]);
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.sejarah.index'))
+            ->assertOk()
+            ->assertSee('data-sejarah-lihat="'.$topik->id_sejarah.'"', false)
+            ->assertSee('id="sejarah-detail-modal"', false)
+            ->assertSee('data-sejarah-detail="'.$topik->id_sejarah.'"', false)
+            ->assertSee('Ringkasan lengkap topik sejarah.')
+            ->getContent();
+
+        $this->assertStringNotContainsString('onsubmit="return confirm(', $html);
+        $this->assertStringContainsString('data-konfirmasi-hapus=', $html);
+    }
+
     public function test_admin_bisa_menambah_topik_sejarah_dengan_gambar(): void
     {
         Storage::fake('public');

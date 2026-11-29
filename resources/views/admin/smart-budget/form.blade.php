@@ -4,7 +4,7 @@
 @section('topbar-title', isset($paket) ? 'Edit Paket Smart Budget' : 'Tambah Paket Smart Budget')
 
 @section('content')
-    <div class="mx-auto max-w-4xl">
+    <div>
         <div class="mb-6">
             <a href="{{ route('admin.smart-budget.index') }}"
                class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-700">
@@ -72,7 +72,7 @@
                         </div>
                     @endif
                     <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
-                           class="block w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 outline-none transition file:mr-4 file:rounded-lg file:border-0 file:bg-accent-500 file:px-4 file:py-2 file:font-display file:text-sm file:font-semibold file:text-white hover:file:bg-accent-600 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">
+                           class="block w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 outline-none transition file:mr-4 file:rounded-lg file:border-0 file:bg-brand-600 file:px-4 file:py-2 file:font-display file:text-sm file:font-semibold file:text-white hover:file:bg-brand-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">
                     <p class="mt-1.5 text-xs text-slate-400">Format JPG, PNG, atau WebP, maksimal 4 MB.</p>
                     @error('foto')
                         <p class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}</p>
@@ -99,7 +99,7 @@
             </div>
 
             <div class="flex items-center gap-3 border-t border-slate-100 pt-5">
-                <button type="submit" class="inline-flex items-center gap-2 rounded-[10px] bg-accent-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-600">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-[10px] bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
                     <i class="fas fa-save text-xs"></i>
                     Simpan Paket
                 </button>
@@ -121,21 +121,35 @@
         @endif
 
         function render() {
-            rincianList.innerHTML = '';
+            rincianList.replaceChildren();
             items.forEach((item, index) => {
                 const row = document.createElement('div');
                 row.className = 'flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center';
-                row.innerHTML = `
-                    <input type="text" placeholder="Nama item" value="${(item.item || '').replace(/"/g, '&quot;')}"
-                        class="rincian-item flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                        data-index="${index}" data-field="item">
-                    <input type="number" placeholder="Biaya" value="${item.biaya || 0}" min="0"
-                        class="rincian-item w-full rounded-lg border border-slate-200 px-3 py-2 text-sm sm:w-40"
-                        data-index="${index}" data-field="biaya">
-                    <button type="button" class="remove-rincian inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600" data-index="${index}">
-                        <i class="fas fa-trash"></i> Hapus
-                    </button>
-                `;
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.placeholder = 'Nama item';
+                nameInput.value = item.item || '';
+                nameInput.className = 'rincian-item flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm';
+                nameInput.dataset.index = String(index);
+                nameInput.dataset.field = 'item';
+
+                const costInput = document.createElement('input');
+                costInput.type = 'number';
+                costInput.placeholder = 'Biaya';
+                costInput.value = String(item.biaya || 0);
+                costInput.min = '0';
+                costInput.className = 'rincian-item w-full rounded-lg border border-slate-200 px-3 py-2 text-sm sm:w-40';
+                costInput.dataset.index = String(index);
+                costInput.dataset.field = 'biaya';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'remove-rincian inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600';
+                removeBtn.dataset.index = String(index);
+                removeBtn.innerHTML = '<i class="fas fa-trash"></i> Hapus';
+
+                row.append(nameInput, costInput, removeBtn);
                 rincianList.appendChild(row);
             });
             sync();

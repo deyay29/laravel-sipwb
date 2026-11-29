@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Wisata;
+use App\Support\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -160,7 +161,7 @@ class WisataController extends Controller
                 continue;
             }
 
-            $path = $file->store('wisata', 'public');
+            $path = ImageUpload::storeAsWebp($file, 'wisata');
 
             if (! $path) {
                 continue;

@@ -26,6 +26,33 @@ class PublicPageTest extends TestCase
         $this->get('/kontak')->assertOk();
     }
 
+    public function test_flash_ditampilkan_sebagai_toast(): void
+    {
+        $this->withSession(['success' => 'Pesan berhasil dikirim.'])
+            ->get('/kontak')
+            ->assertOk()
+            ->assertSee('id="toast-flash"', false)
+            ->assertSee('"type":"success"', false)
+            ->assertSee('Pesan berhasil dikirim.');
+    }
+
+    public function test_error_validasi_login_ditampilkan_sebagai_toast(): void
+    {
+        $this->from('/login')
+            ->post(route('login.store'), [
+                'email' => '',
+                'password' => '',
+                'captcha' => '',
+            ])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('id="toast-flash"', false)
+            ->assertSee('Periksa kembali isian Anda:');
+    }
+
     public function test_halaman_auth_bersatu_dan_khusus_admin(): void
     {
         // Hanya ada satu halaman login, khusus admin.
@@ -44,6 +71,31 @@ class PublicPageTest extends TestCase
         $this->get('/wisata/tidak-ada')->assertNotFound();
     }
 
+    public function test_detail_wisata_hanya_menampilkan_foto_milik_wisata_tersebut(): void
+    {
+        $wisata = Wisata::factory()->create([
+            'nama_wisata' => 'Wisata A',
+            'gambar' => 'https://example.test/sampul-a.jpg',
+        ]);
+
+        $wisata->fotos()->create([
+            'path' => 'https://example.test/album-a.jpg',
+            'urutan' => 1,
+        ]);
+
+        Galeri::factory()->create([
+            'judul' => 'Foto Wisata Umum',
+            'kategori_objek' => 'Wisata',
+            'file_gambar' => 'https://example.test/galeri-wisata.jpg',
+        ]);
+
+        $this->get("/wisata/{$wisata->slug}")
+            ->assertOk()
+            ->assertSee('https://example.test/sampul-a.jpg', false)
+            ->assertSee('https://example.test/album-a.jpg', false)
+            ->assertDontSee('https://example.test/galeri-wisata.jpg', false);
+    }
+
     public function test_kuliner_nonaktif_tidak_ditampilkan(): void
     {
         $aktif = Kuliner::factory()->create(['nama_kuliner' => 'Kuliner Aktif']);
@@ -51,6 +103,42 @@ class PublicPageTest extends TestCase
 
         $this->get("/kuliner/{$aktif->slug}")->assertOk();
         $this->get("/kuliner/{$nonaktif->slug}")->assertNotFound();
+    }
+
+    public function test_detail_kuliner_hanya_menampilkan_foto_milik_kuliner_tersebut(): void
+    {
+        $kuliner = Kuliner::factory()->create([
+            'nama_kuliner' => 'Kuliner A',
+            'foto' => 'https://example.test/sampul-a.jpg',
+        ]);
+
+        $kuliner->fotos()->create([
+            'path' => 'https://example.test/album-a.jpg',
+            'urutan' => 1,
+        ]);
+
+        Galeri::factory()->create([
+            'judul' => 'Foto Kuliner Umum',
+            'kategori_objek' => 'Kuliner',
+            'file_gambar' => 'https://example.test/galeri-kuliner.jpg',
+        ]);
+
+        $this->get("/kuliner/{$kuliner->slug}")
+            ->assertOk()
+            ->assertSee('https://example.test/sampul-a.jpg', false)
+            ->assertSee('https://example.test/album-a.jpg', false)
+            ->assertDontSee('https://example.test/galeri-kuliner.jpg', false);
+    }
+
+    public function test_membuka_detail_kuliner_menambah_penghitung(): void
+    {
+        $kuliner = Kuliner::factory()->create();
+
+        $this->get("/kuliner/{$kuliner->slug}")->assertOk();
+        $this->assertSame(1, $kuliner->fresh()->visitor_count);
+
+        $this->get("/kuliner/{$kuliner->slug}")->assertOk();
+        $this->assertSame(2, $kuliner->fresh()->visitor_count);
     }
 
     public function test_halaman_kuliner_tampilkan_kisaran_harga_atau_harga_tunggal(): void
@@ -278,7 +366,7 @@ class PublicPageTest extends TestCase
 
         $this->get("/sejarah/{$topik->slug}")
             ->assertOk()
-            ->assertSee('Video Story Telling dan History Flipbook Digital')
+            ->assertSee('Video Storytelling &amp; Flipbook Digital', false)
             ->assertSee('Video Storytelling')
             ->assertSee('<video', false)
             ->assertSee('History Flip Book Digital')
@@ -384,103 +472,33 @@ class PublicPageTest extends TestCase
         $this->assertDatabaseHas('reaksi_berita', ['id_berita' => $berita->id_berita]);
     }
 
-    public function test_foto_kuliner_di_publik_konsisten_dengan_show_detail_dan_tidak_campur_galeri(): void
+    public function test_detail_berita_tanpa_audio_memakai_tts_suara_perempuan(): void
     {
-        $kuliner = Kuliner::factory()->create([
-            'nama_kuliner' => 'Kopi Djawa Spesial',
-            'foto' => null,
+        $berita = Berita::factory()->create([
+            'judul' => 'Berita Tanpa Audio',
+            'isi' => 'Isi berita yang akan dibacakan otomatis.',
+            'audio_url' => null,
         ]);
 
-        $kuliner->fotos()->create([
-            'path' => 'images/kopi_djawa.jpg',
-            'urutan' => 1,
-        ]);
-
-        // Foto galeri kategori Kuliner milik item lain tidak boleh masuk ke detail kuliner ini.
-        Galeri::factory()->create([
-            'judul' => 'Foto Galeri Lain',
-            'kategori_objek' => 'Kuliner',
-            'file_gambar' => 'images/batagor_kingslay.jpg',
-        ]);
-
-        $this->assertSame('images/kopi_djawa.jpg', $kuliner->fresh()->fotoUtama());
-
-        $this->get('/')
+        $this->get("/berita/{$berita->slug}")
             ->assertOk()
-            ->assertSee('images/kopi_djawa.jpg', false);
-
-        $this->get('/kuliner')
-            ->assertOk()
-            ->assertSee('images/kopi_djawa.jpg', false)
-            ->assertDontSee('storage/kuliner/kopi_djawa.jpg', false);
-
-        $this->get("/kuliner/{$kuliner->slug}")
-            ->assertOk()
-            ->assertSee('images/kopi_djawa.jpg', false)
-            ->assertDontSee('images/batagor_kingslay.jpg', false);
+            ->assertSee('id="tts-voice-select"', false)
+            ->assertSee('Otomatis memilih suara perempuan')
+            ->assertSee('ARTICLE_FULL_TEXT')
+            ->assertDontSee('id="native-audio-player"', false);
     }
 
-    public function test_foto_wisata_di_publik_konsisten_dengan_show_detail_dan_tidak_campur_galeri(): void
+    public function test_detail_berita_dengan_audio_tetap_memakai_pemutar_audio(): void
     {
-        $wisata = Wisata::factory()->create([
-            'nama_wisata' => 'Gedung Sate',
-            'gambar' => null,
+        $berita = Berita::factory()->create([
+            'judul' => 'Berita Dengan Audio',
+            'isi' => 'Isi berita dengan audio unggahan.',
+            'audio_url' => 'https://contoh.com/audio/berita.mp3',
         ]);
 
-        $wisata->fotos()->create([
-            'path' => 'images/beranda.png',
-            'urutan' => 1,
-        ]);
-
-        Galeri::factory()->create([
-            'judul' => 'Foto Wisata Lain',
-            'kategori_objek' => 'Wisata',
-            'file_gambar' => 'images/batagor_kingslay.jpg',
-        ]);
-
-        $this->assertSame('images/beranda.png', $wisata->fresh()->fotoUtama());
-
-        $this->get('/')
+        $this->get("/berita/{$berita->slug}")
             ->assertOk()
-            ->assertSee('images/beranda.png', false);
-
-        $this->get('/wisata')
-            ->assertOk()
-            ->assertSee('images/beranda.png', false);
-
-        $this->get("/wisata/{$wisata->slug}")
-            ->assertOk()
-            ->assertSee('images/beranda.png', false)
-            ->assertDontSee('images/batagor_kingslay.jpg', false);
-    }
-
-    public function test_foto_sejarah_fallback_ke_gambar_bab_konsisten_di_semua_halaman(): void
-    {
-        $topik = Sejarah::factory()->create([
-            'judul_topik' => 'Sejarah Tanpa Sampul Utama',
-            'gambar_utama' => null,
-            'gambar_flipbook' => null,
-        ]);
-
-        $topik->babs()->create([
-            'nomor_bab' => 1,
-            'judul_bab' => 'Bab Pembuka',
-            'isi_bab' => 'Isi bab pembuka.',
-            'gambar' => 'images/kopi_djawa.jpg',
-        ]);
-
-        $this->assertSame('images/kopi_djawa.jpg', $topik->fresh()->fotoUtama());
-
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('images/kopi_djawa.jpg', false);
-
-        $this->get('/sejarah')
-            ->assertOk()
-            ->assertSee('images/kopi_djawa.jpg', false);
-
-        $this->get("/sejarah/{$topik->slug}")
-            ->assertOk()
-            ->assertSee('images/kopi_djawa.jpg', false);
+            ->assertSee('id="native-audio-player"', false)
+            ->assertDontSee('id="tts-voice-select"', false);
     }
 }

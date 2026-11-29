@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Sejarah;
+use App\Support\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -149,7 +150,7 @@ class SejarahController extends Controller
                 $file = $item['gambar'] ?? null;
 
                 if ($file instanceof UploadedFile) {
-                    $gambar = $file->store('sejarah/bab', 'public');
+                    $gambar = ImageUpload::storeAsWebp($file, 'sejarah/bab');
                 }
 
                 $sejarah->babs()->create([
@@ -204,6 +205,10 @@ class SejarahController extends Controller
             return null;
         }
 
+        if (in_array($field, ['gambar_utama', 'gambar_flipbook'], true)) {
+            return ImageUpload::storeAsWebp($request->file($field), $folder);
+        }
+
         return $request->file($field)->store($folder, 'public');
     }
 
@@ -235,7 +240,7 @@ class SejarahController extends Controller
             'judul_topik' => ['required', 'string', 'max:255'],
             'ringkasan' => ['nullable', 'string'],
             'gambar_utama' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'video_storytelling' => ['nullable', 'file', 'mimes:mp4,webm,mov', 'max:51200'],
+            'video_storytelling' => ['nullable', 'file', 'mimes:mp4,webm,mov', 'max:128000'],
             'notebook' => ['nullable', 'url:http,https', 'max:255'],
             'gambar_flipbook' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'hapus_gambar' => ['nullable', 'boolean'],

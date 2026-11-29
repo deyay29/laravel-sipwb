@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Berita;
+use App\Support\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -107,7 +108,7 @@ class BeritaController extends Controller
             return null;
         }
 
-        return $request->file('gambar')->store('berita', 'public');
+        return ImageUpload::storeAsWebp($request->file('gambar'), 'berita');
     }
 
     /**
@@ -147,9 +148,9 @@ class BeritaController extends Controller
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'hapus_gambar' => ['nullable', 'boolean'],
 
-            // Audio boleh upload file sendiri atau memakai URL eksternal.
+            // Audio boleh upload file sendiri atau memakai URL eksternal (http/https saja).
             'audio' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a,aac', 'max:10240'],
-            'audio_url' => ['nullable', 'string', 'max:255'],
+            'audio_url' => ['nullable', 'url:http,https', 'max:255'],
             'hapus_audio' => ['nullable', 'boolean'],
         ];
     }

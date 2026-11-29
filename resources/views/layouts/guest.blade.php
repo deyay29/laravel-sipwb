@@ -15,8 +15,8 @@
 </head>
 
 {{--
-    Layout halaman autentikasi: satu-satunya halaman login (admin).
-    Latar foto menutup seluruh layar, kartu login berada di tengahnya.
+Layout halaman autentikasi: satu-satunya halaman login (admin).
+Latar foto menutup seluruh layar, kartu login berada di tengahnya.
 --}}
 
 <body class="relative min-h-screen overflow-hidden bg-navy-900 font-sans text-slate-900 antialiased">
@@ -24,6 +24,8 @@
     <div class="pointer-events-none fixed inset-0 bg-cover bg-center"
         style="background-image: url('{{ asset('images/beranda_admin.jpeg') }}')"></div>
     <div class="pointer-events-none fixed inset-0 bg-black/25"></div>
+
+    @include('layouts.partials.flash')
 
     <main class="relative flex min-h-screen items-center justify-center px-4 py-12">
         @yield('content')

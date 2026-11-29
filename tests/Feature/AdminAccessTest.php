@@ -34,10 +34,12 @@ class AdminAccessTest extends TestCase
             'email' => 'admin@bandung.go.id',
         ]);
 
-        $this->post(route('login.store'), [
-            'email' => $admin->email,
-            'password' => 'password',
-        ])->assertRedirect(route('admin.dashboard'));
+        $this->withSession(['login_captcha_code' => '1234'])
+            ->post(route('login.store'), [
+                'email' => $admin->email,
+                'password' => 'password',
+                'captcha' => '1234',
+            ])->assertRedirect(route('admin.dashboard'));
 
         $this->assertAuthenticatedAs($admin);
 
@@ -72,10 +74,12 @@ class AdminAccessTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'user']);
 
-        $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'password',
-        ])->assertSessionHasErrors('email');
+        $this->withSession(['login_captcha_code' => '1234'])
+            ->post(route('login.store'), [
+                'email' => $user->email,
+                'password' => 'password',
+                'captcha' => '1234',
+            ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
@@ -84,12 +88,64 @@ class AdminAccessTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->post(route('login.store'), [
-            'email' => $admin->email,
-            'password' => 'password-salah',
-        ])->assertSessionHasErrors('email');
+        $this->withSession(['login_captcha_code' => '1234'])
+            ->post(route('login.store'), [
+                'email' => $admin->email,
+                'password' => 'password-salah',
+                'captcha' => '1234',
+            ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
+    }
+
+    public function test_login_gagal_jika_captcha_salah(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->withSession(['login_captcha_code' => '1234'])
+            ->post(route('login.store'), [
+                'email' => $admin->email,
+                'password' => 'password',
+                'captcha' => '9999',
+            ])->assertSessionHasErrors('captcha');
+
+        $this->assertGuest();
+    }
+
+    public function test_login_gagal_jika_captcha_kosong(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->withSession(['login_captcha_code' => '1234'])
+            ->post(route('login.store'), [
+                'email' => $admin->email,
+                'password' => 'password',
+                'captcha' => '',
+            ])->assertSessionHasErrors('captcha');
+
+        $this->assertGuest();
+    }
+
+    public function test_halaman_login_menampilkan_captcha_dan_refresh(): void
+    {
+        $response = $this->get(route('login'));
+
+        $response->assertOk()
+            ->assertSee('Kode Keamanan', false)
+            ->assertSee('refresh-captcha', false)
+            ->assertSee('name="captcha"', false)
+            ->assertSee('login\/captcha', false);
+    }
+
+    public function test_endpoint_refresh_captcha_mengembalikan_svg_baru(): void
+    {
+        $this->get(route('login'));
+
+        $response = $this->getJson(route('login.captcha'));
+
+        $response->assertOk()
+            ->assertJsonStructure(['svg'])
+            ->assertJson(fn ($json) => $json->whereType('svg', 'string'));
     }
 
     public function test_logout_mengakhiri_sesi(): void

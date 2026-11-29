@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SmartBudgetPaket;
+use App\Support\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -29,7 +30,7 @@ class SmartBudgetController extends Controller
         $validated = $this->validated($request);
 
         if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('smart-budget', 'public');
+            $validated['foto'] = ImageUpload::storeAsWebp($request->file('foto'), 'smart-budget');
         }
 
         if (isset($validated['rincian_json'])) {
@@ -57,7 +58,7 @@ class SmartBudgetController extends Controller
             if ($smartBudget->foto && Str::startsWith($smartBudget->foto, 'smart-budget/')) {
                 Storage::disk('public')->delete($smartBudget->foto);
             }
-            $validated['foto'] = $request->file('foto')->store('smart-budget', 'public');
+            $validated['foto'] = ImageUpload::storeAsWebp($request->file('foto'), 'smart-budget');
         }
 
         if (isset($validated['rincian_json'])) {

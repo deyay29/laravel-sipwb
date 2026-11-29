@@ -46,6 +46,26 @@ class AdminWisataCrudTest extends TestCase
         }
     }
 
+    public function test_halaman_kelola_wisata_memakai_tombol_lihat_dan_modal(): void
+    {
+        $wisata = Wisata::factory()->create([
+            'nama_wisata' => 'Wisata Detail',
+            'deskripsi' => 'Deskripsi lengkap wisata.',
+        ]);
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.wisata.index'))
+            ->assertOk()
+            ->assertSee('data-wisata-lihat="'.$wisata->id_wisata.'"', false)
+            ->assertSee('id="wisata-detail-modal"', false)
+            ->assertSee('data-wisata-detail="'.$wisata->id_wisata.'"', false)
+            ->assertSee('Deskripsi lengkap wisata.')
+            ->getContent();
+
+        $this->assertStringNotContainsString('onsubmit="return confirm(', $html);
+        $this->assertStringContainsString('data-konfirmasi-hapus=', $html);
+    }
+
     public function test_admin_bisa_mengatur_kategori_anggaran_wisata(): void
     {
         $this->actingAs($this->admin())->post(route('admin.wisata.store'), [

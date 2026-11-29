@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -18,6 +19,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'photo',
     ];
 
     protected $hidden = [
@@ -36,6 +38,14 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * URL foto profil yang siap dipakai di <img>, atau null bila belum ada.
+     */
+    public function fotoProfilUrl(): ?string
+    {
+        return Media::url($this->photo);
     }
 
     public function wisatas(): HasMany

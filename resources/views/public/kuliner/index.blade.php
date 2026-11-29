@@ -33,7 +33,7 @@
     @endphp
 
     <x-public.page-hero title="Kuliner" subtitle="Temukan kuliner khas Bandung yang cocok dengan cuaca hari ini."
-        :breadcrumb="['Beranda' => route('home'), 'Kuliner' => null]">
+        :breadcrumb="['Kuliner' => null]">
         {{-- Kartu cuaca, penempatannya sama dengan di hero beranda --}}
         <x-slot:aside>
             <x-public.weather-card variant="glass" :weather="$weather" :rekomendasi="$suhuRekomendasi" />
@@ -105,7 +105,6 @@
                 </a>
             @endforeach
         </div>
-
         {{-- ===== Filter jarak / kuliner terdekat ===== --}}
         <div class="mb-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_2px_16px_rgba(15,23,42,0.06)] sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-4">
@@ -206,18 +205,9 @@
 
                 <article
                     class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_2px_16px_rgba(15,23,42,0.06)] transition hover:shadow-[0_12px_32px_rgba(15,23,42,0.12)]">
-                    @php
-                        $jumlahFoto = count($kuliner->semuaFoto());
-                    @endphp
                     <a href="{{ route('public.kuliner.show', $kuliner) }}" class="relative block overflow-hidden">
-                        <x-public.media
-                            :src="$kuliner->fotoUtama()"
-                            :alt="$kuliner->nama_kuliner"
-                            icon="fa-utensils"
-                            tone="amber"
-                            ratio="aspect-[4/3]"
-                            class="transition duration-500 group-hover:scale-105"
-                        />
+                        <x-public.media :src="$kuliner->foto" :alt="$kuliner->nama_kuliner" icon="fa-utensils" tone="amber"
+                            ratio="aspect-[4/3]" class="transition duration-500 group-hover:scale-105" />
 
                         @if ($kuliner->ramah_anak)
                             <span
@@ -239,11 +229,11 @@
                             </span>
                         @endif
 
-                        @if ($jumlahFoto > 0)
+                        @if ($kuliner->fotos_count > 0)
                             <span
                                 class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-navy-900/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
                                 <i class="fas fa-images text-[10px]"></i>
-                                {{ $jumlahFoto }} foto
+                                {{ $kuliner->fotos_count }} foto
                             </span>
                         @endif
                     </a>

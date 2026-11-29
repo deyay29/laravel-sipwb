@@ -34,8 +34,8 @@ class ContactController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:100'],
             'map_embed' => ['nullable', 'string'],
-            'facebook' => ['nullable', 'string', 'max:255'],
-            'instagram' => ['nullable', 'string', 'max:255'],
+            'facebook' => ['nullable', 'url:http,https', 'max:255'],
+            'instagram' => ['nullable', 'url:http,https', 'max:255'],
         ]);
 
         $contact->update($validated);

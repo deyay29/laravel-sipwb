@@ -13,6 +13,26 @@ class AdminBeritaCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_halaman_kelola_berita_memakai_tombol_lihat_dan_modal(): void
+    {
+        $berita = Berita::factory()->create([
+            'judul' => 'Berita Detail',
+            'isi' => 'Isi lengkap berita.',
+        ]);
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.berita.index'))
+            ->assertOk()
+            ->assertSee('data-berita-lihat="'.$berita->id_berita.'"', false)
+            ->assertSee('id="berita-detail-modal"', false)
+            ->assertSee('data-berita-detail="'.$berita->id_berita.'"', false)
+            ->assertSee('Isi lengkap berita.')
+            ->getContent();
+
+        $this->assertStringNotContainsString('onsubmit="return confirm(', $html);
+        $this->assertStringContainsString('data-konfirmasi-hapus=', $html);
+    }
+
     public function test_admin_bisa_menambah_berita_dengan_gambar_dan_audio(): void
     {
         Storage::fake('public');

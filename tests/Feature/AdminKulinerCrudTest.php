@@ -211,6 +211,35 @@ class AdminKulinerCrudTest extends TestCase
             ->assertSee('Radius sekitar');
     }
 
+    public function test_halaman_kelola_kuliner_memakai_tombol_lihat_dan_modal(): void
+    {
+        $kuliner = Kuliner::factory()->create([
+            'nama_kuliner' => 'Kuliner Detail',
+            'deskripsi' => 'Deskripsi lengkap kuliner.',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.kuliner.index'))
+            ->assertOk()
+            ->assertSee('data-kuliner-lihat="'.$kuliner->id_kuliner.'"', false)
+            ->assertSee('id="kuliner-detail-modal"', false)
+            ->assertSee('data-kuliner-detail="'.$kuliner->id_kuliner.'"', false)
+            ->assertSee('Deskripsi lengkap kuliner.');
+    }
+
+    public function test_halaman_kelola_kuliner_tidak_memakai_confirm_bawaan(): void
+    {
+        Kuliner::factory()->create();
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.kuliner.index'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringNotContainsString('onsubmit="return confirm(', $html);
+        $this->assertStringContainsString('data-konfirmasi-hapus=', $html);
+    }
+
     public function test_dashboard_admin_menampilkan_kuliner_terbaru_beserta_fotonya(): void
     {
         $kuliner = Kuliner::factory()->create(['nama_kuliner' => 'Kuliner Dashboard']);

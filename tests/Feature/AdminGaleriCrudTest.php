@@ -13,6 +13,30 @@ class AdminGaleriCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_halaman_kelola_galeri_memakai_tombol_lihat_modal_dan_pagination(): void
+    {
+        Galeri::factory()->count(12)->create();
+
+        $galeri = Galeri::factory()->create([
+            'judul' => 'Galeri Detail',
+            'keterangan' => 'Keterangan lengkap foto galeri.',
+            'created_at' => now()->addDay(),
+        ]);
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.galeri.index'))
+            ->assertOk()
+            ->assertSee('data-galeri-lihat="'.$galeri->id_galeri.'"', false)
+            ->assertSee('id="galeri-detail-modal"', false)
+            ->assertSee('data-galeri-detail="'.$galeri->id_galeri.'"', false)
+            ->assertSee('Keterangan lengkap foto galeri.')
+            ->assertSee('Navigasi halaman', false)
+            ->getContent();
+
+        $this->assertStringNotContainsString('onsubmit="return confirm(', $html);
+        $this->assertStringContainsString('data-konfirmasi-hapus=', $html);
+    }
+
     public function test_admin_bisa_menambah_foto_galeri_lewat_upload(): void
     {
         Storage::fake('public');

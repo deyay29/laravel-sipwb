@@ -11,6 +11,28 @@ class ContactFeedbackTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_halaman_admin_masukan_memakai_tombol_lihat_dan_modal(): void
+    {
+        $pesan = ContactMessage::create([
+            'name' => 'Pengirim Detail',
+            'email' => 'pengirim@example.test',
+            'kategori' => ContactMessage::KATEGORI_SARAN,
+            'pesan' => 'Isi pesan lengkap dari pengunjung.',
+        ]);
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.contact.messages.index'))
+            ->assertOk()
+            ->assertSee('data-pesan-lihat="'.$pesan->id.'"', false)
+            ->assertSee('id="pesan-detail-modal"', false)
+            ->assertSee('data-pesan-detail="'.$pesan->id.'"', false)
+            ->assertSee('Isi pesan lengkap dari pengunjung.')
+            ->getContent();
+
+        $this->assertStringNotContainsString('onsubmit="return confirm(', $html);
+        $this->assertStringContainsString('data-konfirmasi-hapus=', $html);
+    }
+
     public function test_halaman_kontak_tampilkan_form_kirim_masukan(): void
     {
         $this->get('/kontak')

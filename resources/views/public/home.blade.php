@@ -18,7 +18,6 @@
     title="Bandung Info Center"
     subtitle="Portal Layanan Informasi Publik Kota Bandung untuk penyediaan informasi Wisata, Sejarah, kuliner & Berita terkini untuk pengunjung & masyarakat."
     image="images/beranda.png"
-    :breadcrumb="['Beranda' => null]"
 >
     <x-slot:aside>
         <x-public.weather-card
@@ -34,26 +33,18 @@
     {{-- auto-fit + auto-fr: kolom menyesuaikan jumlah kartu yang ada dan
          setiap kartu meregang sama rata mengisi lebar (tidak ada kolom
          kosong menggantung di sisi kanan). --}}
-    <div class="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_12px_36px_rgba(15,23,42,0.08)] sm:auto-fit sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-3 sm:rounded-3xl sm:p-3 lg:gap-4 lg:p-4">
+    <div class="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_12px_36px_rgba(15,23,42,0.08)] sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-3 sm:rounded-3xl sm:p-3 lg:gap-4 lg:p-4">
         @foreach ([
-            ['label' => 'Wisata', 'target' => '#wisata', 'icon' => 'fa-image', 'desc' => 'Destinasi unggulan'],
+            ['label' => 'Wisata', 'target' => '#wisata', 'icon' => 'fa-mountain-sun', 'desc' => 'Destinasi unggulan'],
             ['label' => 'Sejarah', 'target' => '#sejarah', 'icon' => 'fa-landmark', 'desc' => 'Arsip & museum'],
             ['label' => 'Berita', 'target' => '#berita', 'icon' => 'fa-newspaper', 'desc' => 'Kabar terkini'],
             ['label' => 'Kuliner', 'target' => '#kuliner', 'icon' => 'fa-utensils', 'desc' => 'Khas Bandung'],
-            // ['label' => 'Asisten', 'target' => '#', 'icon' => 'fa-comments', 'desc' => 'Chat dengan kami', 'is_chat' => true],
             // {{-- Kontak memakai route, bukan anchor #kontak, karena footer
             //      penyimpan id="kontak" itu disembunyikan di layar mobile. --}}
             // ['label' => 'Kontak', 'target' => route('public.kontak'), 'icon' => 'fa-headset', 'desc' => 'Hubungi kami'],
         ] as $kategori)
             <a href="{{ $kategori['target'] }}"
-               @if(!empty($kategori['is_chat']))
-                   id="card-kategori-asisten"
-                   onclick="bukaChatAsisten(event)"
-               @endif
-               @class([
-                   'group flex flex-col items-center justify-center gap-1.5 rounded-xl border border-transparent py-2 px-1 text-center transition-all duration-200 hover:border-brand-300 hover:bg-brand-50/40 hover:shadow-sm active:scale-95 sm:gap-2.5 sm:rounded-2xl sm:border-slate-200 sm:bg-white sm:px-3 sm:py-3.5 lg:py-4 sm:hover:border-brand-500 sm:hover:shadow-[0_8px_20px_rgba(37,65,160,0.12)]',
-                   'col-span-2 sm:col-span-1' => !empty($kategori['is_chat']),
-               ])>
+               class="group flex flex-col items-center justify-center gap-1.5 rounded-xl border border-transparent py-2 px-1 text-center transition-all duration-200 hover:border-brand-300 hover:bg-brand-50/40 hover:shadow-sm active:scale-95 sm:gap-2.5 sm:rounded-2xl sm:border-slate-200 sm:bg-white sm:px-3 sm:py-3.5 lg:py-4 sm:hover:border-brand-500 sm:hover:shadow-[0_8px_20px_rgba(37,65,160,0.12)]">
                 <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand-200 bg-brand-50 text-sm text-brand-600 transition-all duration-200 group-hover:bg-brand-600 group-hover:text-white sm:h-11 sm:w-11 sm:rounded-xl sm:border-2 sm:border-brand-600 sm:text-base sm:text-brand-700">
                     <i class="fas {{ $kategori['icon'] }}"></i>
                 </span>
@@ -82,7 +73,7 @@
             <x-public.content-card
                 variant="brand"
                 :href="route('public.kuliner.show', $kuliner)"
-                :src="$kuliner->fotoUtama()"
+                :src="$kuliner->foto"
                 :image-alt="$kuliner->nama_kuliner"
                 image-icon="fa-utensils"
                 image-tone="amber"
@@ -119,7 +110,7 @@
                 <x-public.content-card
                     variant="brand"
                     :href="route('public.berita.show', $berita)"
-                    :src="$berita->fotoUtama()"
+                    :src="$berita->gambar"
                     :image-alt="$berita->judul"
                     image-icon="fa-newspaper"
                     image-tone="brand"
@@ -156,7 +147,7 @@
             <x-public.content-card
                 variant="brand"
                 :href="route('public.wisata.show', $wisata)"
-                :src="$wisata->fotoUtama()"
+                :src="$wisata->gambar"
                 :image-alt="$wisata->nama_wisata"
                 image-icon="fa-mountain-sun"
                 image-tone="emerald"
@@ -170,7 +161,7 @@
         @empty
             <x-public.empty-state
                 class="sm:col-span-2 lg:col-span-4"
-                title="Belum ada data wiselyat"
+                    title="Belum ada data wisata"
                 icon="fa-mountain-sun"
             />
         @endforelse
@@ -193,7 +184,7 @@
                 <x-public.content-card
                     variant="brand"
                     :href="route('public.sejarah.show', $topik)"
-                    :src="$topik->fotoUtama()"
+                    :src="$topik->gambar_utama"
                     :image-alt="$topik->judul_topik"
                     image-icon="fa-landmark"
                     image-tone="violet"
@@ -216,76 +207,40 @@
 
 {{-- ============ SMART BUDGET ============ --}}
 <section class="mx-auto max-w-[1400px] px-5 py-16 lg:px-8">
- <div class="flex flex-wrap items-center justify-between gap-6 rounded-3xl border border-slate-200 bg-white p-8 shadow-[0_2px_16px_rgba(15,23,42,0.06)] lg:p-12">
- <div class="max-w-xl">
- <h2 class="font-display text-2xl font-extrabold text-slate-900">Rencanakan liburan hemat</h2>
- <p class="mt-2 text-sm leading-relaxed text-slate-600">
- Gunakan paket Smart Budget untuk menghitung perkiraan biaya trip Bandung sebelum berangkat.
- </p>
- </div>
+    <div class="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-white to-brand-50 p-8 shadow-[0_2px_16px_rgba(15,23,42,0.06)] lg:p-12">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-100/60 blur-3xl"></div>
 
- <a href="{{ route('public.smart-budget') }}"
- class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-navy-800 to-brand-600 px-8 py-4 font-display text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:from-navy-900 hover:to-brand-700 hover:shadow-xl active:translate-y-0">
- Buka Smart Budget
- <i class="fas fa-wallet text-xs"></i>
- </a>
- </div>
+        <div class="relative flex flex-wrap items-center justify-between gap-8">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wide text-brand-700">
+                    <i class="fas fa-wallet text-[10px]"></i>
+                    Smart Budget
+                </span>
+
+                <h2 class="mt-4 font-display text-2xl font-extrabold leading-tight text-slate-900 lg:text-3xl">
+                    Rencanakan liburan hemat ke Bandung
+                </h2>
+
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                    Gunakan paket Smart Budget untuk menghitung perkiraan biaya trip Bandung sebelum berangkat.
+                </p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                    @foreach (['Estimasi tiket', 'Rincian biaya', 'Pilihan paket'] as $fitur)
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">
+                            <i class="fas fa-check text-[10px] text-brand-600"></i>
+                            {{ $fitur }}
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+
+            <a href="{{ route('public.smart-budget') }}"
+               class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-navy-800 to-brand-600 px-8 py-4 font-display text-sm font-bold text-white shadow-lg shadow-brand-800/20 transition duration-200 hover:-translate-y-0.5 hover:from-navy-900 hover:to-brand-700 hover:shadow-xl active:translate-y-0">
+                Buka Smart Budget
+                <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+    </div>
 </section>
 @endsection
-
-@push('scripts')
-<script
-  src="https://asisten.bandung.go.id/chat-widget.min.js"
-  data-assistant-id="9a53cdff-722c-4730-aa1f-27725dbccc0e"
-  data-api-url="https://asisten.bandung.go.id"
-  data-position="bottom-right"
-  data-color="#667eea"
-  data-title="Chat dengan kami"
-></script>
-
-<script>
-function bukaChatAsisten(event) {
-    if (event) {
-        event.preventDefault();
-    }
-
-    // 1. Cari launcher/tombol widget chat yang di-generate oleh chat-widget.min.js
-    const selectors = [
-        '#chat-widget-button',
-        '.chat-widget-launcher',
-        '#chat-widget-launcher',
-        '.chat-widget-button',
-        '#chat-widget-toggle',
-        '.chat-widget-toggle',
-        'button[aria-label*="chat" i]',
-        'button[aria-label*="asisten" i]',
-        'div[id*="chat-widget"] button',
-        'div[class*="chat-widget"] button',
-        'div[id*="chat-widget"]',
-        'div[class*="chat-widget"]'
-    ];
-
-    for (const sel of selectors) {
-        const el = document.querySelector(sel);
-        if (el && !el.closest('#card-kategori-asisten') && typeof el.click === 'function') {
-            el.click();
-            return;
-        }
-    }
-
-    // 2. Coba API method jika diekspos secara global
-    if (window.ChatWidget && typeof window.ChatWidget.open === 'function') {
-        window.ChatWidget.open();
-        return;
-    }
-    if (window.AsistenWidget && typeof window.AsistenWidget.open === 'function') {
-        window.AsistenWidget.open();
-        return;
-    }
-    if (window.asistenChat && typeof window.asistenChat.open === 'function') {
-        window.asistenChat.open();
-        return;
-    }
-}
-</script>
-@endpush

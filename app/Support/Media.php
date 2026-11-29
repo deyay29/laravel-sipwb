@@ -24,16 +24,31 @@ final class Media
     {
         $path = trim((string) $path);
 
-        if ($path === '') {
+        if ($path === '' || str_contains($path, "\0")) {
             return null;
         }
 
-        // URL eksternal (http/https) dipakai langsung.
-        if (Str::startsWith($path, ['http://', 'https://', '//'])) {
+        // URL eksternal (hanya http/https) dipakai langsung.
+        if (Str::startsWith($path, ['http://', 'https://'])) {
             return $path;
         }
 
-        $path = ltrim($path, '/');
+        // Data URL hanya diizinkan untuk gambar raster base64 (bukan SVG/HTML).
+        if (preg_match('#^data:image/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$#i', $path) === 1) {
+            return $path;
+        }
+
+        if (Str::startsWith(strtolower($path), ['data:', 'javascript:', '//'])) {
+            return null;
+        }
+
+        // Tolak path traversal (.. atau backslash) sebelum menyentuh filesystem.
+        $normalized = str_replace('\\', '/', $path);
+        if (preg_match('#(^|/)\.\.(/|$)#', $normalized) === 1) {
+            return null;
+        }
+
+        $path = ltrim($normalized, '/');
 
         // 1. Berada di dalam folder public/.
         if (is_file(public_path($path))) {
@@ -46,11 +61,6 @@ final class Media
         //    symlink/junction di Windows meskipun tautannya tetap berfungsi.
         if (is_file(storage_path('app/public/'.$path)) && is_file(public_path('storage/'.$path))) {
             return asset('storage/'.$path);
-        }
-
-        // 3. Dicoba sebagai data URL (base64) atau URL tanpa scheme.
-        if (Str::startsWith($path, 'data:')) {
-            return $path;
         }
 
         return null;

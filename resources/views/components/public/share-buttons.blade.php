@@ -143,6 +143,9 @@
                                 if (status) {
                                     status.textContent = 'Tautan berhasil disalin.';
                                 }
+                                if (typeof window.toast === 'function') {
+                                    window.toast('Tautan berhasil disalin.', 'success');
+                                }
 
                                 window.setTimeout(function () {
                                     copyButton.classList.remove('border-emerald-500', 'bg-emerald-600', 'text-white');
@@ -156,7 +159,18 @@
                                 if (status) {
                                     status.textContent = 'Tautan tidak bisa disalin otomatis.';
                                 }
-                                window.prompt('Salin tautan ini:', copyButton.dataset.url);
+                                if (typeof window.toast === 'function') {
+                                    window.toast('Tautan tidak bisa disalin otomatis. Silakan salin manual.', 'error');
+                                }
+                                if (typeof window.Swal === 'function') {
+                                    window.Swal.fire({
+                                        title: 'Salin tautan ini',
+                                        input: 'text',
+                                        inputValue: copyButton.dataset.url,
+                                        inputReadOnly: true,
+                                        confirmButtonText: 'Tutup',
+                                    });
+                                }
                             });
 
                         return;

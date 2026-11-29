@@ -4,7 +4,7 @@
 @section('topbar-title', 'Profil & Kontak')
 
 @section('content')
-<div class="mx-auto max-w-3xl">
+<div>
     <x-admin.page-header
         title="Profil & Kontak"
         description="Satu baris data ini dipakai oleh halaman Profil di situs publik."

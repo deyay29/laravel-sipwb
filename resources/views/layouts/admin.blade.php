@@ -18,7 +18,7 @@
 <body class="min-h-screen bg-[#f0f2f8] font-sans text-slate-800">
     @include('layouts.partials.admin-sidebar')
 
-    <div class="flex min-h-screen flex-col md:ml-[220px]">
+    <div class="flex min-h-screen flex-col md:ml-[248px]">
         @include('layouts.partials.admin-topbar')
 
         <main class="flex-1 px-5 py-7 lg:px-7">

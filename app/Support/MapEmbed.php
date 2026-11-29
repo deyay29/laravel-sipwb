@@ -47,7 +47,7 @@ final class MapEmbed
      */
     public static function toSafeIframe(?string $value): ?string
     {
-        $url = self::resolveSourceUrl($value);
+        $url = static::resolveSourceUrl($value);
 
         if ($url === null) {
             return null;
@@ -80,13 +80,13 @@ final class MapEmbed
 
             $src = html_entity_decode(trim($m[2]), ENT_QUOTES);
 
-            return self::isAllowedHost($src) ? $src : null;
+            return static::isAllowedHost($src) ? $src : null;
         }
 
         // Bentuk 2: URL biasa / koordinat / alamat teks.
-        $url = self::toEmbedUrl($value);
+        $url = static::toEmbedUrl($value);
 
-        return self::isAllowedHost($url) ? $url : null;
+        return static::isAllowedHost($url) ? $url : null;
     }
 
     /**
@@ -109,6 +109,26 @@ final class MapEmbed
     }
 
     /**
+     * Pastikan short link benar-benar berasal dari host Google Maps HTTPS
+     * sebelum server melakukan permintaan HTTP HEAD (mencegah SSRF).
+     */
+    protected static function isAllowedShortLink(string $url): bool
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        if ($scheme !== 'https' || $host === '') {
+            return false;
+        }
+
+        if ($host === 'maps.app.goo.gl') {
+            return true;
+        }
+
+        return $host === 'goo.gl' && Str::startsWith($path, '/maps');
+    }
+    /**
      * Ubah link Google Maps apa pun menjadi URL yang bisa di-embed lewat
      * iframe, atau null kalau tidak bisa dibaca.
      *
@@ -127,9 +147,9 @@ final class MapEmbed
 
         $source = trim($source);
 
-        // 1) Sudah berupa URL embed -> pakai langsung.
+        // 1) Sudah berupa URL embed -> pakai langsung hanya bila host diizinkan.
         if (Str::contains($source, ['/maps/embed', 'google.com/maps/embed', 'maps/embed/v1'])) {
-            return $source;
+            return self::isAllowedHost($source) ? $source : null;
         }
 
         // 2) Ambil koordinat dari link maps apa pun.
@@ -137,22 +157,31 @@ final class MapEmbed
             return self::embedFromCoordinates($coords);
         }
 
-        // 3) Short link goo.gl / maps.app.goo.gl ->_follow redirect_ lalu
-        //    ambil koordinat dari URL tujuan.
-        if (Str::contains($source, ['goo.gl/maps', 'maps.app.goo.gl'])) {
+        // 3) Short link goo.gl / maps.app.goo.gl -> validasi host & skema HTTPS
+        //    dulu sebelum mengikuti redirect agar aman dari SSRF.
+        if (self::isAllowedShortLink($source)) {
             $resolved = self::resolveRedirect($source);
 
-            if ($resolved && ($coords = self::extractCoordinates($resolved))) {
-                return self::embedFromCoordinates($coords);
+            if ($resolved && self::isAllowedHost($resolved)) {
+                if ($coords = self::extractCoordinates($resolved)) {
+                    return self::embedFromCoordinates($coords);
+                }
+
+                return self::embedFromPlace($resolved);
             }
 
-            return $resolved ? self::embedFromPlace($resolved) : null;
+            return null;
         }
 
         // 4) Link google maps biasa tanpa koordinat -> pakai URL-nya langsung
         //    dengan mode output=embed supaya tetap bisa ditampilkan.
-        if (Str::contains($source, ['google.com/maps', 'maps.google.com'])) {
+        if (self::isAllowedHost($source)) {
             return self::embedFromPlace($source);
+        }
+
+        // URL dengan skema (http/https/dll.) selain domain Google Maps ditolak.
+        if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $source) === 1) {
+            return null;
         }
 
         // 5) Sudah koordinat mentah atau alamat teks.

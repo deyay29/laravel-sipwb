@@ -4,7 +4,7 @@
 @section('topbar-title', 'Wisata')
 
 @section('content')
-<div class="mx-auto max-w-3xl">
+<div>
     <a href="{{ route('admin.wisata.index') }}"
        class="mb-5 inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-500 transition hover:text-brand-700">
         <i class="fas fa-arrow-left text-xs"></i> Kembali ke daftar
@@ -13,7 +13,7 @@
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_2px_16px_rgba(26,42,108,0.08)] lg:p-8">
         <h1 class="font-display text-xl font-extrabold text-slate-800">{{ isset($wisata) ? 'Edit Wisata' : 'Tambah Wisata' }}</h1>
 
-        <form action="{{ isset($wisata) ? route('admin.wisata.update', $wisata) : route('admin.wisata.store') }}" method="POST" enctype="multipart/form-data" class="mt-6 space-y-5">
+        <form action="{{ isset($wisata) ? route('admin.wisata.update', $wisata) : route('admin.wisata.store') }}" method="POST" enctype="multipart/form-data" class="mt-6 grid gap-5 md:grid-cols-2">
             @csrf
             @isset($wisata)
                 @method('PUT')
@@ -69,7 +69,7 @@
                        
                        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">
             </div>
-            <div>
+            <div class="md:col-span-2">
                 <label for="deskripsi" class="mb-1.5 block font-display text-sm font-semibold text-slate-700">
                     Deskripsi
                     <span class="text-rose-500">*</span>
@@ -104,7 +104,7 @@
                        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">
                 <p class="mt-1.5 text-xs text-slate-400">Contoh: 08.00 - 16.00 WIB</p>
             </div>
-            <div>
+            <div class="md:col-span-2">
                 <label for="fotos" class="mb-1.5 block font-display text-sm font-semibold text-slate-700">
                     Foto Wisata
                 </label>
@@ -201,7 +201,7 @@
             @endphp
 
             {{-- Form dinamis soal kuis: hanya tampil saat checkbox kuis dicentang --}}
-            <div id="quiz-form-section" class="hidden rounded-xl border border-brand-200 bg-brand-50/50 p-4 sm:p-5">
+            <div id="quiz-form-section" class="hidden rounded-xl border border-brand-200 bg-brand-50/50 p-4 sm:p-5 md:col-span-2">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p class="font-display text-sm font-bold text-slate-800">
@@ -255,7 +255,7 @@
                 </template>
             </div>
 
-            <div class="rounded-xl border border-slate-200 bg-white px-4 py-4">
+            <div class="rounded-xl border border-slate-200 bg-white px-4 py-4 md:col-span-2">
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="font-display text-sm font-semibold text-slate-700">Smart Budget</p>
@@ -268,7 +268,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 border-t border-slate-100 pt-5">
+            <div class="flex items-center gap-3 border-t border-slate-100 pt-5 md:col-span-2">
                 <button type="submit"
                         class="inline-flex items-center gap-2 rounded-[10px] bg-gradient-to-br from-navy-800 to-brand-600 px-6 py-2.5 font-display text-sm font-semibold text-white transition hover:shadow-[0_8px_24px_rgba(26,42,108,0.35)]">
                     <i class="fas fa-floppy-disk text-xs"></i>
