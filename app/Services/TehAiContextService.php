@@ -626,6 +626,7 @@ class TehAiContextService
         foreach ($allTokens as $token) {
             if (is_numeric($token)) {
                 $groups[$token] = [$token];
+
                 continue;
             }
 
@@ -661,6 +662,7 @@ class TehAiContextService
 
             if ($target === null) {
                 $merged[] = ['label' => $label, 'terms' => $terms];
+
                 continue;
             }
 
