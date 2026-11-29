@@ -9,12 +9,15 @@
                     <i class="fas fa-circle-question text-brand-600 mr-1"></i> Pilih Kuis Wisata
                 </h3>
                 <p class="mt-1.5 text-sm text-slate-500">
-                    Setiap wisata memiliki 10 soal unik. Jawab semua benar untuk meraih 100 poin & sertifikat!
+                    Setiap wisata memiliki soal unik. Jawab semua benar untuk meraih 100 poin & sertifikat!
                 </p>
             </div>
 
             <div id="quiz-wisata-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {{-- Dirender oleh JS berdasarkan data QUIZ_PER_WISATA --}}
+                {{-- Dirender oleh JS berdasarkan daftar kuis dari database --}}
+            </div>
+            <div id="quiz-selector-error"
+                class="hidden mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
             </div>
         </div>
 
@@ -47,7 +50,8 @@
                                 Soal 1 dari 10
                             </span>
                             <h4 class="text-xs font-semibold text-emerald-600 mt-0.5">
-                                <i class="fas fa-circle-check text-[11px]"></i> +10 Poin per jawaban benar
+                                <i class="fas fa-circle-check text-[11px]"></i> +<span
+                                    id="quiz-poin-per-soal">10</span> Poin per jawaban benar
                             </h4>
                         </div>
 
@@ -113,7 +117,8 @@
                     <ul class="space-y-3 text-xs text-slate-600">
                         <li class="flex items-start gap-2.5">
                             <i class="fas fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
-                            <span>Terdapat <strong>10 soal</strong> khusus untuk wisata ini.</span>
+                            <span>Terdapat <strong><span id="quiz-info-jumlah-soal">10</span>
+                                    soal</strong> khusus untuk wisata ini.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
                             <i class="fas fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
@@ -199,7 +204,7 @@
                     🎉 Luar Biasa! Nilai Sempurna 100 Poin!
                 </h4>
                 <p class="mt-2 text-sm text-amber-900/80 max-w-lg mx-auto leading-relaxed">
-                    Selamat! Anda berhasil menjawab semua 10 pertanyaan dengan benar dan berhak mendapatkan
+                    Selamat! Anda berhasil menjawab semua pertanyaan dengan benar dan berhak mendapatkan
                     <strong>Sertifikat Resmi Ahli Wisata Kota Bandung</strong>.
                 </p>
 
@@ -217,7 +222,7 @@
             <div id="quiz-try-again-banner" class="mt-4 text-xs text-slate-500 max-w-md mx-auto">
                 <p>
                     <i class="fas fa-circle-info text-brand-500 mr-1"></i>
-                    Jawab benar semua 10 pertanyaan untuk meraih 100 poin dan sertifikat petualang!
+                    Jawab benar semua pertanyaan untuk meraih 100 poin dan sertifikat petualang!
                 </p>
             </div>
 
@@ -249,373 +254,25 @@
 
 <script>
     /**
-     * BANK SOAL PER WISATA
-     * Setiap wisata punya 10 soal, 10 poin per soal, total 100 poin.
+     * Daftar dan soal kuis berasal dari tabel quiz_wisata (PublicController).
+     * Soal dimuat sekali saat sebuah destinasi dibuka, lalu disimpan di sini.
      */
-    const QUIZ_PER_WISATA = {
-        "Gedung Sate": {
-            icon: "fa-landmark",
-            color: "from-blue-600 to-brand-700",
-            questions: [{
-                    question: "Gedung Sate mulai dibangun pada tahun?",
-                    options: ["1920", "1945", "1955", "1901"],
-                    correctIndex: 0,
-                    explanation: "Pembangunan Gedung Sate dimulai pada 27 Juli 1920 dan rampung pada September 1924."
-                },
-                {
-                    question: "Berapa jumlah ornamen tusuk sate di puncak menara Gedung Sate?",
-                    options: ["6 buah", "4 buah", "8 buah", "10 buah"],
-                    correctIndex: 0,
-                    explanation: "Terdapat 6 ornamen berbentuk bulat menyerupai tusuk sate."
-                },
-                {
-                    question: "Ornamen tusuk sate di Gedung Sate melambangkan?",
-                    options: ["Biaya 6 juta gulden", "6 bupati pertama", "6 pahlawan gugur", "6 pintu gerbang"],
-                    correctIndex: 0,
-                    explanation: "Enam ornamen menandakan biaya pembangunan sebesar 6 juta Gulden."
-                },
-                {
-                    question: "Siapa arsitek yang merancang Gedung Sate?",
-                    options: ["J. Gerber", "Thomas Karsten", "A.F. Aalbers", "H.P. Berlage"],
-                    correctIndex: 0,
-                    explanation: "Ir. J. Gerber adalah arsitek yang merancang Gedung Sate."
-                },
-                {
-                    question: "Gedung Sate selesai dibangun pada tahun?",
-                    options: ["1924", "1920", "1930", "1935"],
-                    correctIndex: 0,
-                    explanation: "Gedung Sate selesai dibangun pada September 1924."
-                },
-                {
-                    question: "Pada masa kolonial, Gedung Sate berfungsi sebagai?",
-                    options: ["Kantor pusat Departement van Verkeer en Waterstaat", "Istana Gubernur Jenderal",
-                        "Museum Seni", "Rumah Sakit Militer"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Gedung ini awalnya sebagai kantor pusat Departemen Lalu Lintas dan Pengairan."
-                },
-                {
-                    question: "Peristiwa heroik di Gedung Sate tahun 1945 melibatkan berapa pemuda yang gugur?",
-                    options: ["7 pemuda", "5 pemuda", "10 pemuda", "3 pemuda"],
-                    correctIndex: 0,
-                    explanation: "Tujuh pemuda gugur saat mempertahankan Gedung Sate dari pasukan Jepang/Sekutu."
-                },
-                {
-                    question: "Gedung Sate terletak di jalan?",
-                    options: ["Jl. Diponegoro", "Jl. Asia Afrika", "Jl. Braga", "Jl. Merdeka"],
-                    correctIndex: 0,
-                    explanation: "Gedung Sate beralamat di Jl. Diponegoro No.22, Bandung."
-                },
-                {
-                    question: "Gaya arsitektur Gedung Sate merupakan perpaduan antara?",
-                    options: ["Eropa dan lokal Indonesia", "Jepang dan Belanda", "Spanyol dan Portugis",
-                        "Cina dan Belanda"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Gedung Sate memadukan arsitektur Eropa dengan ornamen lokal nusantara."
-                },
-                {
-                    question: "Saat ini, Gedung Sate difungsikan sebagai?",
-                    options: ["Kantor Gubernur Jawa Barat", "Museum Nasional", "Kantor Walikota Bandung",
-                        "Gedung DPRD"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Gedung Sate merupakan kantor Gubernur Jawa Barat sejak kemerdekaan."
-                }
-            ]
-        },
-        "Tangkuban Perahu": {
-            icon: "fa-mountain",
-            color: "from-emerald-600 to-teal-700",
-            questions: [{
-                    question: "Tangkuban Perahu terletak di kawasan?",
-                    options: ["Lembang", "Dago", "Ciwidey", "Pangalengan"],
-                    correctIndex: 0,
-                    explanation: "Tangkuban Perahu berada di kawasan Lembang, Bandung Utara."
-                },
-                {
-                    question: "Legenda yang berkaitan dengan Tangkuban Perahu adalah?",
-                    options: ["Sangkuriang", "Lutung Kasarung", "Malin Kundang", "Timun Mas"],
-                    correctIndex: 0,
-                    explanation: "Legenda Sangkuriang dan Dayang Sumbi erat kaitannya dengan Tangkuban Perahu."
-                },
-                {
-                    question: "Tangkuban Perahu merupakan jenis gunung?",
-                    options: ["Stratovolcano aktif", "Gunung mati", "Gunung berapi bawah laut", "Gunung es"],
-                    correctIndex: 0,
-                    explanation: "Tangkuban Perahu adalah gunung api aktif bertipe stratovolcano."
-                },
-                {
-                    question: "Kawah utama Tangkuban Perahu bernama?",
-                    options: ["Kawah Ratu", "Kawah Putih", "Kawah Domas", "Kawah Upas"],
-                    correctIndex: 0,
-                    explanation: "Kawah Ratu adalah kawah utama dan terbesar di Tangkuban Perahu."
-                },
-                {
-                    question: "Ketinggian puncak Tangkuban Perahu sekitar?",
-                    options: ["2.084 mdpl", "1.500 mdpl", "3.000 mdpl", "2.500 mdpl"],
-                    correctIndex: 0,
-                    explanation: "Puncak Tangkuban Perahu berada di ketinggian sekitar 2.084 meter di atas permukaan laut."
-                },
-                {
-                    question: "Nama 'Tangkuban Perahu' berarti?",
-                    options: ["Perahu terbalik", "Gunung tinggi", "Lembah hijau", "Danau indah"],
-                    correctIndex: 0,
-                    explanation: "Tangkuban Perahu berarti perahu terbalik, karena bentuk gunungnya menyerupai perahu terbalik."
-                },
-                {
-                    question: "Kawah yang bisa digunakan untuk berendam air panas di Tangkuban Perahu adalah?",
-                    options: ["Kawah Domas", "Kawah Ratu", "Kawah Upas", "Kawah Baru"],
-                    correctIndex: 0,
-                    explanation: "Kawah Domas memiliki sumber air panas yang bisa dikunjungi pengunjung."
-                },
-                {
-                    question: "Letusan terakhir Tangkuban Perahu terjadi pada tahun?",
-                    options: ["2019", "2010", "2005", "2000"],
-                    correctIndex: 0,
-                    explanation: "Tangkuban Perahu mengalami erupsi freatik pada Juli 2019."
-                },
-                {
-                    question: "Tangkuban Perahu berada di kabupaten?",
-                    options: ["Bandung Barat", "Bandung", "Cimahi", "Sumedang"],
-                    correctIndex: 0,
-                    explanation: "Secara administratif, Tangkuban Perahu terletak di Kabupaten Bandung Barat."
-                },
-                {
-                    question: "Flora khas yang banyak ditemukan di kawasan Tangkuban Perahu adalah?",
-                    options: ["Cantigi dan Edelweiss Jawa", "Raflesia Arnoldii", "Anggrek Bulan",
-                        "Kelapa Sawit"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Cantigi dan Edelweiss Jawa tumbuh subur di ketinggian Tangkuban Perahu."
-                }
-            ]
-        },
-        "Museum Geologi Bandung": {
-            icon: "fa-building-columns",
-            color: "from-violet-600 to-purple-700",
-            questions: [{
-                    question: "Museum Geologi Bandung didirikan pada tahun?",
-                    options: ["1929", "1945", "1950", "1920"],
-                    correctIndex: 0,
-                    explanation: "Museum Geologi diresmikan pada 16 Mei 1929 bertepatan dengan pembukaan De Vierde Pacific Science Congress."
-                },
-                {
-                    question: "Museum Geologi berlokasi di?",
-                    options: ["Jl. Diponegoro No.57", "Jl. Asia Afrika No.1", "Jl. Braga No.10",
-                        "Jl. Merdeka No.5"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Museum Geologi beralamat di Jl. Diponegoro No.57, Bandung."
-                },
-                {
-                    question: "Koleksi utama Museum Geologi meliputi?",
-                    options: ["Fosil, mineral, dan batuan", "Lukisan dan patung", "Senjata tradisional",
-                        "Kain dan tekstil"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Museum Geologi menyimpan fosil, mineral, batuan vulkanik, dan artefak geologi lainnya."
-                },
-                {
-                    question: "Fosil replika hewan purba apa yang menjadi ikon Museum Geologi?",
-                    options: ["Stegodon (Gajah purba)", "Dinosaurus T-Rex", "Mammoth", "Pterodactyl"],
-                    correctIndex: 0,
-                    explanation: "Replika fosil Stegodon (gajah purba) menjadi salah satu koleksi paling terkenal."
-                },
-                {
-                    question: "Museum Geologi berada di bawah naungan?",
-                    options: ["Badan Geologi, Kementerian ESDM", "Kementerian Pendidikan",
-                        "Pemerintah Kota Bandung", "TNI"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Museum ini dikelola oleh Badan Geologi, Kementerian Energi dan Sumber Daya Mineral."
-                },
-                {
-                    question: "Berapa jumlah perkiraan koleksi yang dimiliki Museum Geologi?",
-                    options: ["Lebih dari 250.000 koleksi", "10.000 koleksi", "50.000 koleksi",
-                        "1.000 koleksi"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Museum Geologi memiliki lebih dari 250.000 koleksi geologi dari seluruh Indonesia."
-                },
-                {
-                    question: "Gaya arsitektur bangunan Museum Geologi adalah?",
-                    options: ["Art Deco", "Gothic", "Modern Minimalis", "Tradisional Sunda"],
-                    correctIndex: 0,
-                    explanation: "Bangunan Museum Geologi dibangun dengan gaya arsitektur Art Deco khas era kolonial."
-                },
-                {
-                    question: "Museum Geologi pernah direnovasi besar-besaran dengan bantuan dari negara?",
-                    options: ["Jepang (JICA)", "Belanda", "Amerika Serikat", "Australia"],
-                    correctIndex: 0,
-                    explanation: "Renovasi besar dilakukan dengan bantuan JICA (Japan International Cooperation Agency) pada tahun 2000."
-                },
-                {
-                    question: "Apa nama peristiwa ilmiah yang bertepatan dengan peresmian Museum Geologi?",
-                    options: ["Pacific Science Congress ke-4", "APEC Summit", "Konferensi Asia Afrika",
-                        "Sidang PBB"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Museum diresmikan bertepatan dengan Pacific Science Congress ke-4 di Bandung tahun 1929."
-                },
-                {
-                    question: "Di lantai berapa pengunjung bisa melihat koleksi mineral dan batuan?",
-                    options: ["Lantai 2", "Lantai 1", "Lantai 3", "Basement"],
-                    correctIndex: 0,
-                    explanation: "Koleksi mineral dan batuan ditampilkan di lantai 2 Museum Geologi."
-                }
-            ]
-        },
-        "Taman Hutan Raya Bandung": {
-            icon: "fa-tree",
-            color: "from-green-600 to-emerald-700",
-            questions: [{
-                    question: "Nama resmi Taman Hutan Raya Bandung adalah?",
-                    options: ["Tahura Ir. H. Djuanda", "Tahura Gunung Halimun", "Tahura Raden Saleh",
-                        "Tahura Ciamis"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Nama resminya adalah Taman Hutan Raya Ir. H. Djuanda, dinamai menteri Indonesia."
-                },
-                {
-                    question: "Tahura Bandung membentang dari kawasan Dago hingga?",
-                    options: ["Maribaya", "Ciwidey", "Pangalengan", "Cimahi"],
-                    correctIndex: 0,
-                    explanation: "Tahura Bandung membentang dari kawasan Dago hingga Maribaya, Lembang."
-                },
-                {
-                    question: "Luas kawasan Tahura Bandung sekitar?",
-                    options: ["590 hektar", "100 hektar", "1.000 hektar", "50 hektar"],
-                    correctIndex: 0,
-                    explanation: "Luas Tahura Ir. H. Djuanda sekitar 590 hektar."
-                },
-                {
-                    question: "Gua peninggalan Jepang yang terkenal di Tahura Bandung bernama?",
-                    options: ["Gua Jepang", "Gua Belanda", "Gua Pawon", "Gua Kiskendo"],
-                    correctIndex: 0,
-                    explanation: "Gua Jepang dibangun oleh tentara Jepang saat Perang Dunia II sebagai bunker pertahanan."
-                },
-                {
-                    question: "Tahura Bandung diresmikan menjadi Taman Hutan Raya pada tahun?",
-                    options: ["1985", "1970", "1945", "2000"],
-                    correctIndex: 0,
-                    explanation: "Tahura Ir. H. Djuanda diresmikan pada tahun 1985 sebagai taman hutan raya pertama di Indonesia."
-                },
-                {
-                    question: "Air terjun terkenal yang berada di kawasan Tahura Bandung adalah?",
-                    options: ["Curug Dago", "Curug Cimahi", "Curug Malela", "Curug Lawe"],
-                    correctIndex: 0,
-                    explanation: "Curug Dago merupakan air terjun yang menjadi salah satu daya tarik di kawasan Tahura."
-                },
-                {
-                    question: "Tahura Bandung merupakan taman hutan raya pertama di?",
-                    options: ["Indonesia", "Jawa Barat", "Asia Tenggara", "Dunia"],
-                    correctIndex: 0,
-                    explanation: "Tahura Ir. H. Djuanda adalah taman hutan raya pertama yang diresmikan di Indonesia."
-                },
-                {
-                    question: "Prasasti di Curug Dago dikaitkan dengan raja dari kerajaan?",
-                    options: ["Thailand (Siam)", "Majapahit", "Mataram", "Pajajaran"],
-                    correctIndex: 0,
-                    explanation: "Prasasti di Curug Dago diduga terkait kunjungan Raja Siam (Thailand) ke Bandung."
-                },
-                {
-                    question: "Fungsi utama Tahura Bandung selain wisata adalah?",
-                    options: ["Konservasi alam dan paru-paru kota", "Pertambangan", "Perkebunan teh",
-                        "Peternakan"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Tahura berfungsi sebagai kawasan konservasi alam dan paru-paru hijau Kota Bandung."
-                },
-                {
-                    question: "Jenis vegetasi dominan di Tahura Bandung adalah?",
-                    options: ["Hutan hujan tropis pegunungan", "Hutan mangrove", "Padang rumput savana",
-                        "Hutan bakau"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Tahura didominasi hutan hujan tropis pegunungan dengan keanekaragaman flora tinggi."
-                }
-            ]
-        },
-        "Kampung Naga": {
-            icon: "fa-house-chimney",
-            color: "from-amber-600 to-orange-700",
-            questions: [{
-                    question: "Kampung Naga terletak di kabupaten?",
-                    options: ["Tasikmalaya", "Sumedang", "Garut", "Bandung"],
-                    correctIndex: 0,
-                    explanation: "Kampung Naga berada di Desa Neglasari, Kecamatan Salawu, Kabupaten Tasikmalaya."
-                },
-                {
-                    question: "Jumlah rumah di Kampung Naga yang tetap dipertahankan sekitar?",
-                    options: ["113 rumah", "50 rumah", "200 rumah", "500 rumah"],
-                    correctIndex: 0,
-                    explanation: "Kampung Naga mempertahankan sekitar 113 bangunan rumah sesuai adat turun-temurun."
-                },
-                {
-                    question: "Bahan utama atap rumah di Kampung Naga adalah?",
-                    options: ["Daun nipah/ijuk", "Genteng tanah liat", "Seng", "Asbes"],
-                    correctIndex: 0,
-                    explanation: "Atap rumah tradisional Kampung Naga menggunakan daun nipah atau ijuk."
-                },
-                {
-                    question: "Masyarakat Kampung Naga tidak memperbolehkan?",
-                    options: ["Membangun rumah permanen (beton)", "Bercocok tanam", "Memelihara hewan",
-                        "Makan nasi"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Adat Kampung Naga melarang pembangunan rumah permanen dari beton untuk menjaga tradisi."
-                },
-                {
-                    question: "Letak Kampung Naga berada di?",
-                    options: ["Lembah di tepi Sungai Ciwulan", "Puncak gunung", "Tepi pantai",
-                        "Dataran tinggi terbuka"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Kampung Naga terletak di lembah yang dikelilingi bukit hijau di tepi Sungai Ciwulan."
-                },
-                {
-                    question: "Berapa jumlah anak tangga yang harus dituruni untuk mencapai Kampung Naga?",
-                    options: ["Sekitar 439 anak tangga", "100 anak tangga", "50 anak tangga",
-                        "1.000 anak tangga"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Pengunjung harus menuruni sekitar 439 anak tangga untuk sampai ke Kampung Naga."
-                },
-                {
-                    question: "Arah hadap seluruh rumah di Kampung Naga adalah?",
-                    options: ["Menghadap utara-selatan", "Menghadap timur", "Menghadap barat",
-                        "Bebas ke segala arah"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Semua rumah di Kampung Naga menghadap arah utara-selatan sesuai adat."
-                },
-                {
-                    question: "Upacara adat terbesar di Kampung Naga dilaksanakan setiap?",
-                    options: ["6 bulan sekali (Hajat Sasih)", "Setiap hari", "Setahun sekali",
-                        "5 tahun sekali"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Hajat Sasih adalah upacara adat utama yang diselenggarakan setiap 6 bulan sekali."
-                },
-                {
-                    question: "Listrik dan televisi di Kampung Naga?",
-                    options: ["Tidak diperbolehkan di dalam kampung", "Tersedia di setiap rumah",
-                        "Hanya di rumah ketua adat", "Menggunakan panel surya"
-                    ],
-                    correctIndex: 0,
-                    explanation: "Kampung Naga melarang penggunaan listrik dan televisi di dalam area kampung adat."
-                },
-                {
-                    question: "Sumber mata pencaharian utama masyarakat Kampung Naga adalah?",
-                    options: ["Bertani dan menganyam", "Berdagang di kota", "Menambang", "Nelayan"],
-                    correctIndex: 0,
-                    explanation: "Bertani padi dan menganyam bambu merupakan mata pencaharian utama warga Kampung Naga."
-                }
-            ]
-        }
+    const QUIZ_DAFTAR = @json($quizWisatas ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
+    const QUIZ_PER_WISATA = {};
+
+    const QUIZ_GAYA = {
+        'Ikon & Sejarah': { icon: 'fa-landmark', color: 'from-blue-600 to-brand-700' },
+        'Sejarah': { icon: 'fa-building-columns', color: 'from-violet-600 to-purple-700' },
+        'Alam': { icon: 'fa-mountain', color: 'from-emerald-600 to-teal-700' },
+        'Budaya Kuliner': { icon: 'fa-house-chimney', color: 'from-amber-600 to-orange-700' },
+        'Edukasi': { icon: 'fa-book-open', color: 'from-sky-600 to-blue-700' },
     };
 
+    function gayaKuis(kategori) {
+        return QUIZ_GAYA[kategori] ?? { icon: 'fa-map-flag', color: 'from-slate-600 to-slate-700' };
+    }
+
+    let poinPerSoal = 10;
     let currentWisataKey = null;
     let currentQuestionIndex = 0;
     let userAnswers = [];
@@ -634,7 +291,14 @@
         if (!grid) return;
         grid.innerHTML = '';
 
-        Object.entries(QUIZ_PER_WISATA).forEach(([name, data]) => {
+        if (QUIZ_DAFTAR.length === 0) {
+            grid.innerHTML = '<p class="col-span-full text-center text-sm text-slate-500">Belum ada kuis yang tersedia.</p>';
+            return;
+        }
+
+        QUIZ_DAFTAR.forEach((item) => {
+            const name = item.nama;
+            const gaya = gayaKuis(item.kategori);
             const storageKey = `quiz_${name.replace(/\s+/g, '_')}_score`;
             const rawSavedScore = localStorage.getItem(storageKey);
             const parsedScore = rawSavedScore !== null && /^\d+$/.test(rawSavedScore) ? parseInt(rawSavedScore, 10) : null;
@@ -647,12 +311,12 @@
                 ? 'border-amber-300 bg-gradient-to-br from-amber-50 to-amber-100/60 shadow-md'
                 : 'border-slate-200 bg-white hover:border-brand-300 hover:bg-brand-50/30'
         }`;
-            card.onclick = () => startWisataQuiz(name);
+            card.onclick = () => startWisataQuiz(name, card);
 
             const iconWrap = document.createElement('div');
-            iconWrap.className = `grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${data.color} text-white shadow-lg transition group-hover:scale-110`;
+            iconWrap.className = `grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${gaya.color} text-white shadow-lg transition group-hover:scale-110`;
             const iconEl = document.createElement('i');
-            iconEl.className = `fas ${data.icon} text-xl`;
+            iconEl.className = `fas ${gaya.icon} text-xl`;
             iconWrap.appendChild(iconEl);
 
             const titleEl = document.createElement('h4');
@@ -661,7 +325,7 @@
 
             const metaEl = document.createElement('p');
             metaEl.className = 'text-[11px] text-slate-500';
-            metaEl.textContent = '10 Soal · 100 Poin';
+            metaEl.textContent = `${item.jumlahSoal} Soal · 100 Poin`;
 
             const badgeEl = document.createElement('span');
             if (passed) {
@@ -702,8 +366,44 @@
      * Mulai kuis untuk wisata tertentu
      * Reset poin sesi aktif dan poin petualangan jika berpindah ke destinasi wisata yang berbeda
      */
-    function startWisataQuiz(wisataName) {
-        if (!QUIZ_PER_WISATA[wisataName]) return;
+    async function startWisataQuiz(wisataName, cardButton = null) {
+        const daftar = QUIZ_DAFTAR.find(item => item.nama === wisataName);
+        if (!daftar) return;
+
+        if (!QUIZ_PER_WISATA[wisataName]) {
+            const errorBox = document.getElementById('quiz-selector-error');
+            if (errorBox) errorBox.classList.add('hidden');
+            if (cardButton) cardButton.disabled = true;
+
+            try {
+                const response = await fetch(daftar.url, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (!response.ok) throw new Error('Kuis tidak tersedia.');
+
+                const data = await response.json();
+                if (!Array.isArray(data.soal) || data.soal.length === 0) {
+                    throw new Error('Kuis belum memiliki soal.');
+                }
+                QUIZ_PER_WISATA[wisataName] = { questions: data.soal };
+            } catch (error) {
+                if (errorBox) {
+                    errorBox.textContent = `Gagal memuat kuis ${wisataName}: ${error.message}`;
+                    errorBox.classList.remove('hidden');
+                }
+                return;
+            } finally {
+                if (cardButton) cardButton.disabled = false;
+            }
+        }
+
+        const questions = QUIZ_PER_WISATA[wisataName].questions;
+        poinPerSoal = Math.ceil(100 / questions.length);
+
+        const poinEl = document.getElementById('quiz-poin-per-soal');
+        if (poinEl) poinEl.textContent = poinPerSoal;
+        const jumlahEl = document.getElementById('quiz-info-jumlah-soal');
+        if (jumlahEl) jumlahEl.textContent = questions.length;
 
         // Reset poin sesi aktif dan poin petualangan jika pindah ke kuis destinasi yang berbeda
         if (activeQuizSession.wisataKey !== wisataName) {
@@ -718,7 +418,7 @@
 
         currentWisataKey = wisataName;
         currentQuestionIndex = 0;
-        userAnswers = new Array(QUIZ_PER_WISATA[wisataName].questions.length).fill(null);
+        userAnswers = new Array(questions.length).fill(null);
 
         document.getElementById('quiz-wisata-selector').classList.add('hidden');
         document.getElementById('quiz-question-card').classList.remove('hidden');
@@ -848,8 +548,8 @@
                         correctCountSoFar++;
                     }
                 });
-                // Set poin sesi aktif = jumlah benar * 10, maksimal 100
-                activeQuizSession.points = Math.min(correctCountSoFar * 10, 100);
+                // Set poin sesi aktif = jumlah benar * poin per soal, maksimal 100
+                activeQuizSession.points = Math.min(correctCountSoFar * poinPerSoal, 100);
                 updateActiveSessionPointsUI();
                 // Update poin petualangan sesuai poin sesi aktif
                 localStorage.setItem('bandung_petualang_points', activeQuizSession.points.toString());
@@ -896,7 +596,7 @@
             }
         });
 
-        const pointsEarned = Math.min(correctCount * 10, 100);
+        const pointsEarned = Math.min(correctCount * poinPerSoal, 100);
         const isPerfect = correctCount === questions.length;
 
         // Pastikan poin sesi aktif sesuai hasil akhir

@@ -29,7 +29,35 @@
     $fallback = Media::url('images/beranda.png');
 
     $background = $custom ?? $fallback;
+
+    $schemaBreadcrumb = null;
+
+    if ($breadcrumb) {
+        $items = [];
+        $posisi = 1;
+
+        foreach ($breadcrumb as $label => $url) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $posisi++,
+                'name' => $label,
+                'item' => $url ?: url()->current(),
+            ];
+        }
+
+        $schemaBreadcrumb = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $items,
+        ];
+    }
 @endphp
+
+@if ($schemaBreadcrumb)
+    <script type="application/ld+json">
+        @json($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+    </script>
+@endif
 
 <section {{ $attributes->merge(['class' => 'relative isolate overflow-hidden bg-navy-900']) }}>
     {{-- Foto latar --}}

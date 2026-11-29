@@ -2,6 +2,7 @@
 
 @section('title', $query !== '' ? 'Hasil Pencarian: '.$query : 'Pencarian')
 @section('description', 'Cari wisata, kuliner, berita, sejarah, dan galeri di Bandung Info Center.')
+@section('robots', 'noindex, follow')
 
 @section('content')
 <x-public.page-hero

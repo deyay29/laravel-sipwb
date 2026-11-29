@@ -50,7 +50,7 @@
                             <i class="fas fa-certificate text-amber-300 text-lg"></i>
                             <div>
                                 <p class="font-display font-bold text-white">Target Kuis: 100 Poin</p>
-                                <p class="text-[11px] text-white/70">10 Soal Benar = Sertifikat Resmi</p>
+                                <p class="text-[11px] text-white/70">Semua Soal Benar = Sertifikat Resmi</p>
                             </div>
                         </div>
 

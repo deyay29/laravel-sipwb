@@ -2,6 +2,31 @@
 
 @section('title', $wisata->nama_wisata)
 @section('description', Str::limit(strip_tags($wisata->deskripsi), 160))
+@section('og-image', App\Support\Media::url($wisata->gambar) ?: asset('images/beranda.png'))
+
+@section('jsonld')
+@php
+    $gambarWisata = App\Support\Media::url($wisata->gambar) ?: asset('images/beranda.png');
+    $schemaWisata = [
+        '@context' => 'https://schema.org',
+        '@type' => 'TouristAttraction',
+        'name' => $wisata->nama_wisata,
+        'description' => Str::limit(strip_tags($wisata->deskripsi), 160),
+        'url' => route('public.wisata.show', $wisata),
+        'image' => [$gambarWisata],
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => $wisata->lokasi,
+            'addressLocality' => 'Bandung',
+            'addressRegion' => 'Jawa Barat',
+            'addressCountry' => 'ID',
+        ],
+    ];
+@endphp
+<script type="application/ld+json">
+    @json($schemaWisata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+</script>
+@endsection
 
 @section('content')
     @php

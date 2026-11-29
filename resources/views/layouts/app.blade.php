@@ -7,6 +7,8 @@
     <title>@yield('title', 'Beranda') &middot; Bandung Info Center</title>
     <meta name="description" content="@yield('description', 'Portal informasi resmi Kota Bandung: berita, wisata, kuliner, sejarah, dan galeri.')">
 
+    @include('layouts.partials.seo')
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

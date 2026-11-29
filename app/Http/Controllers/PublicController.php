@@ -7,6 +7,7 @@ use App\Models\Contact;
 use App\Models\ContactMessage;
 use App\Models\Galeri;
 use App\Models\Kuliner;
+use App\Models\QuizWisata;
 use App\Models\ReaksiBerita;
 use App\Models\Sejarah;
 use App\Models\SmartBudgetPaket;
@@ -14,9 +15,12 @@ use App\Models\Wisata;
 use App\Services\WeatherService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class PublicController extends Controller
@@ -416,6 +420,20 @@ class PublicController extends Controller
             ->map(fn ($items) => $items->pluck('nama_wisata')->take(3)->values()->all())
             ->all();
 
+        // Daftar kuis diambil dari tabel quiz_wisata, bukan dari daftar hardcode.
+        // Hanya destinasi yang benar-benar punya soal yang ditampilkan.
+        $quizWisatas = Wisata::whereHas('quiz')
+            ->withCount('quiz')
+            ->orderBy('nama_wisata')
+            ->get(['id_wisata', 'nama_wisata', 'slug', 'kategori'])
+            ->map(fn (Wisata $item) => [
+                'nama' => $item->nama_wisata,
+                'kategori' => $item->kategori,
+                'jumlahSoal' => $item->quiz_count,
+                'url' => route('public.wisata.quiz', $item),
+            ])
+            ->all();
+
         return view('public.wisata.index', [
             'wisatas' => $wisatas,
             'pakets' => $pakets,
@@ -423,6 +441,33 @@ class PublicController extends Controller
             'kategoriBudgetOptions' => Wisata::BUDGET_TIERS,
             'kategoriBudgetTerpilih' => $kategoriBudgetTerpilih,
             'contohBudget' => $contohBudget,
+            'quizWisatas' => $quizWisatas,
+        ]);
+    }
+
+    /**
+     * Soal kuis sebuah destinasi, diambil langsung dari database.
+     */
+    public function wisataQuiz(Wisata $wisata): JsonResponse
+    {
+        $soal = $wisata->quiz()
+            ->get(['pertanyaan', 'pilihan', 'jawaban_benar', 'penjelasan'])
+            ->map(fn (QuizWisata $item) => [
+                'question' => $item->pertanyaan,
+                'options' => $item->pilihan ?? [],
+                'correctIndex' => $item->jawaban_benar,
+                'explanation' => $item->penjelasan ?? '',
+            ])
+            ->values()
+            ->all();
+
+        if ($soal === []) {
+            abort(404);
+        }
+
+        return response()->json([
+            'wisata' => $wisata->nama_wisata,
+            'soal' => $soal,
         ]);
     }
 
@@ -513,5 +558,76 @@ class PublicController extends Controller
         }
 
         return view('public.galeri.show', compact('galeri', 'terkait'));
+    }
+
+    // ==========================================
+    // ROBOTS & SITEMAP
+    // ==========================================
+
+    public function robots(): Response
+    {
+        $isi = "User-agent: *\nAllow: /\n\nSitemap: " . url('/sitemap.xml') . "\n";
+
+        return response($isi, 200)->header('Content-Type', 'text/plain; charset=utf-8');
+    }
+
+    public function sitemap(): Response
+    {
+        $urls = collect([
+            ['loc' => route('home'), 'lastmod' => null],
+            ['loc' => route('public.wisata'), 'lastmod' => Wisata::max('updated_at')],
+            ['loc' => route('public.kuliner'), 'lastmod' => Kuliner::max('updated_at')],
+            ['loc' => route('public.berita'), 'lastmod' => Berita::max('updated_at')],
+            ['loc' => route('public.sejarah'), 'lastmod' => Sejarah::max('updated_at')],
+            ['loc' => route('public.galeri'), 'lastmod' => Galeri::max('updated_at')],
+            ['loc' => route('public.smart-budget'), 'lastmod' => SmartBudgetPaket::max('updated_at')],
+            ['loc' => route('public.kontak'), 'lastmod' => null],
+        ]);
+
+        $tambah = function (string $loc, $lastmod) use ($urls): void {
+            $urls->push(['loc' => $loc, 'lastmod' => $lastmod]);
+        };
+
+        foreach (Wisata::query()->get(['slug', 'updated_at']) as $wisata) {
+            $tambah(route('public.wisata.show', $wisata), $wisata->updated_at);
+        }
+
+        foreach (Kuliner::query()->get(['slug', 'updated_at']) as $kuliner) {
+            $tambah(route('public.kuliner.show', $kuliner), $kuliner->updated_at);
+        }
+
+        foreach (Berita::query()->get(['slug', 'updated_at']) as $berita) {
+            $tambah(route('public.berita.show', $berita), $berita->updated_at);
+        }
+
+        foreach (Sejarah::with('babs')->get(['id_sejarah', 'slug', 'updated_at']) as $topik) {
+            $tambah(route('public.sejarah.show', $topik), $topik->updated_at);
+
+            foreach ($topik->babs as $bab) {
+                $tambah(route('public.sejarah.bab', [$topik, $bab->nomor_bab]), $bab->updated_at);
+            }
+        }
+
+        foreach (Galeri::query()->get(['slug', 'updated_at']) as $galeri) {
+            $tambah(route('public.galeri.show', $galeri), $galeri->updated_at);
+        }
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+        foreach ($urls as $item) {
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>' . e($item['loc']) . "</loc>\n";
+
+            if ($item['lastmod'] !== null) {
+                $xml .= '    <lastmod>' . Carbon::parse($item['lastmod'])->toAtomString() . "</lastmod>\n";
+            }
+
+            $xml .= "  </url>\n";
+        }
+
+        $xml .= "</urlset>\n";
+
+        return response($xml, 200)->header('Content-Type', 'application/xml');
     }
 }

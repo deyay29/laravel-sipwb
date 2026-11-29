@@ -196,10 +196,9 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}"
-                    class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-display text-xs font-semibold text-navy-800 shadow transition active:scale-95 hover:bg-brand-600 hover:text-white">
-                    <i class="fas fa-arrow-right-to-bracket text-xs"></i>
-                    <span>Masuk</span>
+                <a href="{{ route('login') }}" aria-label="Masuk" title="Masuk"
+                    class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition active:scale-95 hover:bg-white/20">
+                    <i class="fas fa-arrow-right-to-bracket text-sm"></i>
                 </a>
             @endauth
         </div>

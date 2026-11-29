@@ -26,7 +26,7 @@
                     Selamat Atas Prestasi Sempurna Anda! 🏆
                 </h3>
                 <p class="mt-1 text-sm text-slate-600">
-                    Anda berhasil menjawab semua 10 pertanyaan dengan benar dan meraih nilai 100/100 Poin.
+                    Anda berhasil menjawab semua pertanyaan dengan benar dan meraih nilai 100/100 Poin.
                 </p>
 
                 {{-- Form Ganti Nama Penerima --}}

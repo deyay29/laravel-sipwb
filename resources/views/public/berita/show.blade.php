@@ -2,6 +2,32 @@
 
 @section('title', $berita->judul)
 @section('description', Str::limit(strip_tags($berita->isi), 160))
+@section('og-image', App\Support\Media::url($berita->gambar) ?: asset('images/beranda.png'))
+
+@section('jsonld')
+@php
+    $gambarBerita = App\Support\Media::url($berita->gambar) ?: asset('images/beranda.png');
+    $schemaBerita = [
+        '@context' => 'https://schema.org',
+        '@type' => 'NewsArticle',
+        'headline' => $berita->judul,
+        'description' => Str::limit(strip_tags($berita->isi), 160),
+        'image' => [$gambarBerita],
+        'datePublished' => ($berita->tanggal ?? $berita->created_at)->toAtomString(),
+        'dateModified' => $berita->updated_at->toAtomString(),
+        'author' => ['@type' => 'Organization', 'name' => 'Bandung Info Center'],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => 'Bandung Info Center',
+            'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')],
+        ],
+        'mainEntityOfPage' => route('public.berita.show', $berita),
+    ];
+@endphp
+<script type="application/ld+json">
+    @json($schemaBerita, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+</script>
+@endsection
 
 @section('content')
     {{-- Hero --}}

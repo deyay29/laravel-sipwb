@@ -311,6 +311,62 @@ class PublicPageTest extends TestCase
             ->assertSee(route('public.wisata.show', $wisata), false);
     }
 
+    public function test_kuis_public_mengambil_daftar_dan_soal_dari_database(): void
+    {
+        $berkuis = Wisata::factory()->create(['nama_wisata' => 'Wisata Berkuis']);
+        $berkuis->quiz()->create([
+            'pertanyaan' => 'Soal dari database?',
+            'pilihan' => ['Ya', 'Tidak', 'Mungkin', 'Ragu'],
+            'jawaban_benar' => 2,
+            'penjelasan' => 'Soal ini memang dari database.',
+            'urutan' => 1,
+        ]);
+
+        $tanpaKuis = Wisata::factory()->create(['nama_wisata' => 'Wisata Tanpa Kuis']);
+
+        $this->get('/wisata')
+            ->assertOk()
+            ->assertSee('Wisata Berkuis')
+            ->assertSee(route('public.wisata.quiz', $berkuis), false)
+            ->assertDontSee('"nama":"Wisata Tanpa Kuis"', false);
+
+        $this->getJson(route('public.wisata.quiz', $berkuis))
+            ->assertOk()
+            ->assertJsonPath('wisata', 'Wisata Berkuis')
+            ->assertJsonPath('soal.0.question', 'Soal dari database?')
+            ->assertJsonPath('soal.0.correctIndex', 2)
+            ->assertJsonCount(1, 'soal');
+
+        $this->getJson(route('public.wisata.quiz', $tanpaKuis))->assertNotFound();
+    }
+
+    public function test_metadata_seo_robots_dan_sitemap(): void
+    {
+        $wisata = Wisata::factory()->create(['nama_wisata' => 'Wisata SEO']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="http://localhost">', false)
+            ->assertSee('<meta name="robots" content="index, follow">', false)
+            ->assertSee('property="og:title"', false)
+            ->assertSee('name="twitter:card"', false)
+            ->assertSee('application/ld+json', false);
+
+        $this->get('/cari?q=wisata')
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertSee('Sitemap: http://localhost/sitemap.xml');
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml')
+            ->assertSee('<urlset', false)
+            ->assertSee(route('public.wisata.show', $wisata), false);
+    }
+
     public function test_tombol_bagikan_tampil_di_setiap_halaman_detail(): void
     {
         $kuliner = Kuliner::factory()->create();

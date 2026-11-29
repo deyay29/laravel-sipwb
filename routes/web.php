@@ -22,6 +22,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
 
+// Metadata untuk crawler: robots.txt dinamis agar Sitemap memakai domain aktual.
+Route::get('/robots.txt', [PublicController::class, 'robots'])->name('public.robots');
+Route::get('/sitemap.xml', [PublicController::class, 'sitemap'])->name('public.sitemap');
+
 // Pencarian global (navbar) + saran live + hasil tanpa reload.
 Route::get('/cari/saran', [PublicSearchController::class, 'suggest'])
     ->middleware('throttle:60,1')
@@ -42,6 +46,9 @@ Route::post('/kontak/kirim', [PublicController::class, 'kontakKirim'])
 Route::get('/profil', fn () => redirect()->route('public.kontak'));
 
 Route::get('/wisata', [PublicController::class, 'wisata'])->name('public.wisata');
+Route::get('/wisata/{wisata}/quiz', [PublicController::class, 'wisataQuiz'])
+    ->middleware('throttle:60,1')
+    ->name('public.wisata.quiz');
 Route::get('/wisata/{wisata}', [PublicController::class, 'wisataShow'])->name('public.wisata.show');
 
 Route::get('/kuliner', [PublicController::class, 'kuliner'])->name('public.kuliner');
