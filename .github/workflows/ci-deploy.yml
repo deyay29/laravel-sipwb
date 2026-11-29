@@ -1,12 +1,12 @@
 name: CI & Deploy
 
 # Setiap push dan pull request akan diperiksa.
-# Hanya push ke branch master yang dideploy ke produksi.
+# Hanya push ke branch main yang dideploy ke produksi.
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 # Jangan jalankan dua workflow beruntun untuk commit yang sama.
 concurrency:
@@ -94,7 +94,7 @@ jobs:
   deploy:
     name: Deploy ke Produksi
     # Pengaman ganda: selain `needs`, job ini juga tidak jalan untuk PR.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: cek
     runs-on: ubuntu-latest
     timeout-minutes: 20
